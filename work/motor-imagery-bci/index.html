@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Moving a robotic hand with three EEG channels · Reehab Ahmad</title><meta name="description" content="A motor-imagery BCI integrating EEG processing, machine-learning inference, Raspberry Pi control and physical robotic actuation."><link rel="canonical" href="https://reehabahmad.github.io/work/motor-imagery-bci/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta property="og:type" content="article"><meta property="og:title" content="Moving a robotic hand with three EEG channels · Reehab Ahmad"><meta property="og:description" content="A motor-imagery BCI integrating EEG processing, machine-learning inference, Raspberry Pi control and physical robotic actuation."><meta property="og:url" content="https://reehabahmad.github.io/work/motor-imagery-bci/"><meta property="og:image" content="https://reehabahmad.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Reehab Ahmad","jobTitle":"Neural Engineer","url":"https://reehabahmad.github.io/","email":"mailto:reehabahmedraja@gmail.com","sameAs":["https://github.com/reehabahmad","https://www.linkedin.com/in/reehab-ahmad"],"knowsAbout":["EEG","Brain-computer interfaces","Biomedical signal processing","Functional connectivity"],"alumniOf":{"@type":"CollegeOrUniversity","name":"Riphah International University"},"address":{"@type":"PostalAddress","addressCountry":"AE"}}</script><link rel="stylesheet" href="/_astro/Base.C36LO0Sy.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap"><a href="/">Reehab Ahmad</a><nav aria-label="Main"><a href="/#work">Work</a><a href="/#cv">CV</a><a href="/#me">Me</a><a href="/#contact">Contact</a></nav></div></header><main id="main"><article class="cs" style="--pc: var(--accent)"><header class="cs-hero has-art"><div class="wrap"><a class="back" href="/#work">← All work</a><p class="kicker">J1 · Final-year project · Riphah International University · 2024–25</p><h1>Moving a robotic hand with three EEG channels</h1><p class="sub">A motor-imagery BCI integrating EEG processing, machine-learning inference, Raspberry Pi control and physical robotic actuation.</p><dl class="cs-facts"><div><dt>Role</dt><dd>Protocol, pipeline, hardware, software</dd></div><div><dt>Signals</dt><dd>EEG · C3, Cz, C4 · OpenBCI Ganglion</dd></div><div><dt>Decoder</dt><dd>CSP + LDA</dd></div><div><dt>Runs on</dt><dd>Raspberry Pi · LSL</dd></div></dl><figure class="cs-art"><img src="/figures/j1-hand.webp" alt="The 3D-printed robotic hand: blue fingers with tendon cords on a white forearm"></figure></div></header><div class="wrap cs-body"><div class="cs-prose"><h2 id="research-question">Research question</h2>
+<p class="lead">How far can motor-imagery decoding be simplified while still supporting responsive physical control?</p>
+<h2 id="my-role">My role</h2>
+<ul>
+<li>Designed the stimulus protocol in PsychoPy and refined it over several pilot rounds (cue timing, trial structure, instructions).</li>
+<li>Built the real-time streaming and processing pipeline on Lab Streaming Layer.</li>
+<li>Implemented filtering, artefact removal, CSP feature extraction and LDA classification.</li>
+<li>Designed the 3D-printed headband and deployed control on a Raspberry Pi driving the servo hand.</li>
+<li>Collected an EEG dataset from about 30 participants.</li>
+</ul>
+<h2 id="protocol">Protocol</h2>
+<div class="proto" role="img" aria-label="PsychoPy protocol: welcome screen, then blocks of trials. Each trial is rest 4 seconds, cue 3 seconds, movement 5 seconds and inter-trial interval 2 seconds. Each block ends with a 300 second rest break. The session ends with a 10 second ending screen.">
+<span class="p-step p-edge">Welcome</span>
+<div class="p-loop p-block"><span class="p-tag">× blocks</span>
+<div class="p-loop p-trials"><span class="p-tag">× trials</span><span class="p-step">Rest <small>4 s</small></span><span class="p-step">Cue <small>3 s</small></span><span class="p-step">Movement <small>5 s</small></span><span class="p-step">ITI <small>2 s</small></span></div>
+<span class="p-step">Rest break <small>300 s</small></span>
+</div>
+<span class="p-step p-edge">End <small>10 s</small></span>
+</div>
+<div class="trial-bar" aria-hidden="true"><span style="flex:4">Rest</span><span style="flex:3">Cue</span><span class="on" style="flex:5">Movement</span><span style="flex:2">ITI</span></div>
+<p class="trial-cap">One trial, to scale · 14 s</p>
+<figure class="fig setup">
+<img src="/figures/j1-setup.webp" width="1289" height="1228" alt="A participant wearing electrodes faces a laptop showing the REST cue, with the Ganglion board on the desk and code running on a large screen above" loading="lazy" decoding="async">
+<figcaption><b>A recording session.</b> PsychoPy shows the cue on the laptop (here, REST), the Ganglion board sits on the desk, and the processing code runs on the big screen.</figcaption>
+</figure>
+<h2 id="system-architecture">System architecture</h2>
+<figure class="fig">
+<div class="arch" role="img" aria-label="System architecture. An EEG stream of held-out PhysioNet epochs goes over Lab Streaming Layer to a Raspberry Pi running three threads: acquisition, classification with CSP and LDA, and output control with prediction smoothing. The Pi sends PWM commands to the servos of the robotic hand.">
+<div class="a-blk a-src" style="--i:0"><small>Source</small><b>EEG stream</b><span>Held-out PhysioNet epochs, unseen by the decoder, streamed one at a time as if live</span></div>
+<div class="a-link" style="--i:1"><span>LSL</span></div>
+<div class="a-pi">
+<p class="a-pi-head"><b>Raspberry Pi</b><span>three threads, running in parallel</span></p>
+<div class="a-th" style="--i:2"><small>T1 · Acquisition</small><div class="a-steps"><span>receive epoch</span><span>pass to classifier</span></div></div>
+<div class="a-th" style="--i:3"><small>T2 · Classification</small><div class="a-steps"><span>CSP transform</span><span>feature extraction</span><span>LDA prediction</span></div></div>
+<div class="a-th" style="--i:4"><small>T3 · Output control</small><div class="a-steps"><span>prediction smoothing</span><span>action decision</span><span>servo command</span></div></div>
+</div>
+<div class="a-link" style="--i:5"><span>PWM</span></div>
+<div class="a-blk a-out" style="--i:6"><small>Output</small><img src="/figures/j1-hand.webp" width="400" height="600" alt=""><b>Robotic hand</b><span>3D-printed, servo-driven</span></div>
+</div>
+<figcaption><b>Streaming, decoding and actuation run side by side.</b> Each stage has its own thread on the Raspberry Pi, so a new epoch can arrive while the last prediction is still moving the hand.</figcaption>
+</figure>
+<h2 id="hardware">Hardware</h2>
+<div class="hw">
+<div>
+<p>EEG was recorded with an OpenBCI Ganglion board. I designed and 3D-printed a headband to hold the electrodes against the scalp during recording. Gold-cup or dry electrodes sit inside it.</p>
+<p>It's an acquisition aid, not a complete headset: its job is to keep the electrodes steady so the signal stays clean.</p>
+</div>
+<figure class="hw-img"><img src="/figures/j1-headband.webp" width="1000" height="1333" alt="The 3D-printed headband, a black arched band with two electrode holders, on a lab bench" loading="lazy" decoding="async"><figcaption>The 3D-printed electrode headband.</figcaption></figure>
+</div>
+<h2 id="evidence">Evidence</h2>
+<figure class="fig">
+<div class="frame"><img src="/figures/j1-accuracy.webp" width="1280" height="513" alt="Bar chart of CSP plus LDA classification accuracy for each PhysioNet subject, five-fold stratified cross-validation" loading="lazy" decoding="async"></div>
+<figcaption><b>Decoding accuracy varies widely between people.</b> CSP + LDA accuracy for each evaluated PhysioNet participant, 5-fold stratified cross-validation.</figcaption>
+</figure>
+<h2 id="interpretation">Interpretation</h2>
+<p>Offline accuracy was not the bottleneck. Cross-session and cross-subject transfer limited real-time performance: a decoder trained on one session or person lost ground on the next.</p>
+<h2 id="next-question">Next question</h2>
+<p>Three channels keep the hardware simple, but leave CSP little spatial information to work with. The next step is a direct comparison of within-subject, cross-run, cross-subject and three-channel performance.</p>
+<h2 id="tools--signals">Tools &amp; signals</h2>
+<ul class="tags"><li>Python</li><li>PsychoPy</li><li>LSL</li><li>OpenBCI Ganglion</li><li>Raspberry Pi</li><li>Servo control</li><li>3D printing</li></ul>
+</div><nav class="pn" aria-label="More case studies"><a href="/#work"><small>← Back</small><b>All work</b></a><a class="r" href="/work/corticomuscular-coherence/"><small>Next →</small><b>How posture changes brain–muscle coupling during balance</b></a></nav></div></article></main><footer class="foot"><div class="wrap"><span>Reehab Ahmad <svg viewBox="0 0 32 20" role="img" aria-label="watermelon"><path d="M1 2 A15 15 0 0 0 31 2 Z" fill="#149954"></path><path d="M3.4 2 A12.6 12.6 0 0 0 28.6 2 Z" fill="#fff"></path><path d="M4.6 2 A11.4 11.4 0 0 0 27.4 2 Z" fill="#e4312b"></path><g fill="#000"><ellipse cx="11" cy="6" rx=".9" ry="1.5"></ellipse><ellipse cx="16" cy="9" rx=".9" ry="1.5"></ellipse><ellipse cx="21" cy="6" rx=".9" ry="1.5"></ellipse></g></svg></span></div></footer></body></html>
